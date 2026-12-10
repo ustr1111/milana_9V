@@ -1,0 +1,827 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Финансовый навигатор — планирование личного и семейного бюджета</title>
+  <style>
+    :root {
+      --primary: #1e4e79;
+      --primary-dark: #143654;
+      --accent: #10b981;
+      --accent-dark: #059669;
+      --amber: #f59e0b;
+      --danger: #ef4444;
+      --bg: #f4f7fb;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --shadow: 0 10px 25px rgba(15, 23, 42, 0.06);
+      --radius: 16px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+    }
+
+    header {
+      background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary) 60%, #2563eb 100%);
+      color: #fff;
+      padding: 28px 20px 36px;
+      box-shadow: 0 4px 20px rgba(20, 54, 84, 0.2);
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 16px;
+    }
+
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .badge {
+      background: rgba(255, 255, 255, 0.16);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.3px;
+    }
+
+    h1 {
+      font-size: clamp(24px, 4vw, 36px);
+      font-weight: 800;
+      margin-bottom: 8px;
+    }
+
+    .subtitle {
+      font-size: 15px;
+      color: rgba(255, 255, 255, 0.88);
+      max-width: 720px;
+    }
+
+    .nav-tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: -22px;
+      margin-bottom: 24px;
+      position: relative;
+      z-index: 10;
+    }
+
+    .tab-btn {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 12px 18px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+      transition: all 0.2s ease;
+      flex: 1 1 auto;
+      text-align: center;
+    }
+
+    .tab-btn:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+      transform: translateY(-1px);
+    }
+
+    .tab-btn.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+      box-shadow: 0 6px 16px rgba(16, 185, 129, 0.3);
+    }
+
+    .tab-panel {
+      display: none;
+      animation: fadeIn 0.25s ease;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 20px;
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 24px;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+      margin-bottom: 20px;
+    }
+
+    .card h2 {
+      font-size: 20px;
+      color: var(--primary-dark);
+      margin-bottom: 6px;
+    }
+
+    .card p.desc {
+      font-size: 14px;
+      color: var(--muted);
+      margin-bottom: 18px;
+    }
+
+    .form-group {
+      margin-bottom: 16px;
+    }
+
+    label {
+      display: block;
+      font-size: 14px;
+      font-weight: 600;
+      margin-bottom: 6px;
+      color: var(--text);
+    }
+
+    input[type="number"],
+    input[type="text"],
+    select {
+      width: 100%;
+      padding: 11px 14px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      font-size: 16px;
+      font-family: inherit;
+      transition: border-color 0.2s;
+      background: #f8fafc;
+    }
+
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--primary);
+      background: #fff;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    .presets {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+    }
+
+    .preset-btn {
+      background: #eef2ff;
+      color: var(--primary);
+      border: none;
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .preset-btn:hover {
+      background: #dbeafe;
+    }
+
+    .result-box {
+      background: #f8fafc;
+      border-radius: 12px;
+      padding: 16px;
+      border: 1px solid var(--border);
+      margin-bottom: 12px;
+    }
+
+    .stat-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 12px;
+      border-radius: 10px;
+      margin-bottom: 8px;
+      font-size: 15px;
+    }
+
+    .stat-needs { background: #eff6ff; border-left: 4px solid #2563eb; }
+    .stat-wants { background: #fffbeb; border-left: 4px solid #f59e0b; }
+    .stat-save  { background: #ecfdf5; border-left: 4px solid #10b981; }
+
+    .stat-val {
+      font-weight: 800;
+      font-size: 17px;
+    }
+
+    .donut-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 24px;
+      flex-wrap: wrap;
+      margin: 16px 0;
+    }
+
+    .donut {
+      width: 170px;
+      height: 170px;
+      border-radius: 50%;
+      background: conic-gradient(#2563eb 0% 50%, #f59e0b 50% 80%, #10b981 80% 100%);
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: inset 0 0 10px rgba(0,0,0,0.08);
+    }
+
+    .donut-hole {
+      width: 108px;
+      height: 108px;
+      background: #fff;
+      border-radius: 50%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 6px;
+    }
+
+    .donut-hole span {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .donut-hole strong {
+      font-size: 15px;
+      color: var(--primary-dark);
+    }
+
+    .envelopes-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .env-card {
+      background: #f1f5f9;
+      border: 1px dashed #94a3b8;
+      border-radius: 10px;
+      padding: 12px;
+      text-align: center;
+    }
+
+    .env-card span {
+      display: block;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .env-card strong {
+      font-size: 16px;
+      color: var(--primary-dark);
+    }
+
+    .progress-bar {
+      width: 100%;
+      height: 14px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 12px 0;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--primary), var(--accent));
+      transition: width 0.3s ease;
+    }
+
+    .highlight-metric {
+      background: linear-gradient(135deg, #ecfdf5, #d1fae5);
+      border: 1px solid #a7f3d0;
+      border-radius: 12px;
+      padding: 16px;
+      text-align: center;
+      margin-top: 12px;
+    }
+
+    .highlight-metric .big {
+      font-size: 28px;
+      font-weight: 800;
+      color: var(--accent-dark);
+    }
+
+    .danger-metric {
+      background: linear-gradient(135deg, #fef2f2, #fee2e2);
+      border: 1px solid #fecaca;
+      border-radius: 12px;
+      padding: 16px;
+      margin-top: 12px;
+    }
+
+    .danger-metric .big {
+      font-size: 26px;
+      font-weight: 800;
+      color: var(--danger);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      padding: 11px 18px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-dark);
+    }
+
+    .case-option {
+      display: block;
+      width: 100%;
+      text-align: left;
+      background: #f8fafc;
+      border: 1.5px solid var(--border);
+      padding: 12px 14px;
+      border-radius: 10px;
+      margin-bottom: 8px;
+      cursor: pointer;
+      font-size: 14px;
+      transition: all 0.2s;
+    }
+
+    .case-option:hover {
+      border-color: var(--primary);
+      background: #eff6ff;
+    }
+
+    .case-option.correct {
+      background: #ecfdf5;
+      border-color: var(--accent);
+      color: #065f46;
+      font-weight: 600;
+    }
+
+    .case-option.wrong {
+      background: #fef2f2;
+      border-color: var(--danger);
+      color: #991b1b;
+    }
+
+    .feedback {
+      margin-top: 10px;
+      padding: 12px;
+      border-radius: 10px;
+      font-size: 14px;
+      display: none;
+    }
+
+    .terms-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 14px;
+    }
+
+    .term-item {
+      background: #f8fafc;
+      border-left: 4px solid var(--primary);
+      padding: 14px;
+      border-radius: 10px;
+    }
+
+    .term-item h4 {
+      color: var(--primary-dark);
+      margin-bottom: 4px;
+      font-size: 15px;
+    }
+
+    .term-item p {
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    footer {
+      text-align: center;
+      padding: 24px 16px 36px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="container">
+    <div class="header-top">
+      <span class="badge">Индивидуальный проект • Финансовая грамотность</span>
+      <span class="badge">МАОУ «Восточная гимназия», 2027 г.</span>
+    </div>
+    <h1>Финансовый навигатор</h1>
+    <p class="subtitle">Интерактивный веб-инструмент для планирования личного и семейного бюджета, расчета финансовых целей и защиты от импульсивных трат</p>
+  </div>
+</header>
+
+<div class="container">
+  <div class="nav-tabs">
+    <button class="tab-btn active" onclick="switchTab('tab-budget', this)">1. Калькулятор 50/30/20 и 5 конвертов</button>
+    <button class="tab-btn" onclick="switchTab('tab-goals', this)">2. Конструктор целей и резерва</button>
+    <button class="tab-btn" onclick="switchTab('tab-leaks', this)">3. Симулятор «Дыры в бюджете»</button>
+    <button class="tab-btn" onclick="switchTab('tab-cases', this)">4. База знаний и тренажер кейсов</button>
+  </div>
+
+  <!-- МОДУЛЬ 1: КАЛЬКУЛЯТОР 50/30/20 И 5 КОНВЕРТОВ -->
+  <div id="tab-budget" class="tab-panel active">
+    <div class="grid-2">
+      <div class="card">
+        <h2>Распределение дохода по правилу 50/30/20</h2>
+        <p class="desc">Введите ваш ежемесячный доход (личный или семейный), чтобы мгновенно получить готовый план расходов и сбережений.</p>
+
+        <div class="form-group">
+          <label for="incomeInput">Ежемесячный доход (руб.):</label>
+          <input type="number" id="incomeInput" value="100000" min="1000" step="500" oninput="calcBudget()" />
+          <div class="presets">
+            <button class="preset-btn" onclick="setIncome(5000)">Карманные: 5 000 ₽</button>
+            <button class="preset-btn" onclick="setIncome(35000)">Стипендия/старт: 35 000 ₽</button>
+            <button class="preset-btn" onclick="setIncome(100000)">Семья: 100 000 ₽</button>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="savePercentSlider">Доля «Сначала заплати себе» (накопления): <span id="savePercentLabel">20%</span></label>
+          <input type="range" id="savePercentSlider" min="10" max="40" value="20" oninput="calcBudget()" />
+        </div>
+
+        <div class="donut-wrap">
+          <div class="donut" id="budgetDonut">
+            <div class="donut-hole">
+              <span>Доход / мес.</span>
+              <strong id="donutTotal">100 000 ₽</strong>
+            </div>
+          </div>
+          <div style="flex: 1; min-width: 210px;">
+            <div class="stat-row stat-needs">
+              <span>Обязательные нужды (<b id="pctNeeds">50%</b>)</span>
+              <span class="stat-val" id="valNeeds">50 000 ₽</span>
+            </div>
+            <div class="stat-row stat-wants">
+              <span>Личные желания (<b id="pctWants">30%</b>)</span>
+              <span class="stat-val" id="valWants">30 000 ₽</span>
+            </div>
+            <div class="stat-row stat-save">
+              <span>Накопления и резерв (<b id="pctSave">20%</b>)</span>
+              <span class="stat-val" id="valSave">20 000 ₽</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Метод 5 конвертов (недельные лимиты)</h2>
+        <p class="desc">После отчисления средств в накопления и оплаты обязательных счетов оставшаяся сумма на текущие покупки делится на 5 конвертов — по одному на неделю месяца.</p>
+
+        <div class="form-group">
+          <label for="fixedBillsInput">Фиксированные платежи в начале месяца (ЖКХ, аренда, связь, кружки — руб.):</label>
+          <input type="number" id="fixedBillsInput" value="30000" min="0" step="500" oninput="calcBudget()" />
+        </div>
+
+        <div class="result-box">
+          <div style="display:flex; justify-content:space-between; margin-bottom:6px;">
+            <span>Свободный остаток на 5 недель:</span>
+            <strong id="freeMonthSum" style="color:var(--primary-dark);">50 000 ₽</strong>
+          </div>
+          <div style="font-size:13px; color:var(--muted);">Если лимит недели исчерпан раньше срока, покупки переносятся на следующую неделю.</div>
+
+          <div class="envelopes-grid" id="envelopesContainer"></div>
+        </div>
+
+        <div class="highlight-metric">
+          <div style="font-size:13px; color:#065f46; font-weight:600;">Накопления за 1 год при соблюдении плана:</div>
+          <div class="big" id="yearSavings">240 000 ₽</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- МОДУЛЬ 2: КОНСТРУКТОР ФИНАНСОВЫХ ЦЕЛЕЙ -->
+  <div id="tab-goals" class="tab-panel">
+    <div class="grid-2">
+      <div class="card">
+        <h2>Конструктор финансовой цели</h2>
+        <p class="desc">Рассчитайте точный срок накопления на крупную покупку или формирование «подушки безопасности».</p>
+
+        <div class="form-group">
+          <label for="goalName">Название цели:</label>
+          <input type="text" id="goalName" value="Финансовая подушка безопасности (3 месяца)" oninput="calcGoal()" />
+        </div>
+
+        <div class="form-group">
+          <label for="goalTarget">Стоимость цели (руб.):</label>
+          <input type="number" id="goalTarget" value="150000" min="1000" step="1000" oninput="calcGoal()" />
+        </div>
+
+        <div class="form-group">
+          <label for="goalCurrent">Уже накоплено (руб.):</label>
+          <input type="number" id="goalCurrent" value="30000" min="0" step="1000" oninput="calcGoal()" />
+        </div>
+
+        <div class="form-group">
+          <label for="goalMonthly">Ежемесячное пополнение (руб.):</label>
+          <input type="number" id="goalMonthly" value="20000" min="500" step="500" oninput="calcGoal()" />
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Прогноз достижения цели</h2>
+        <p class="desc">Визуализация прогресса помогает не тратить отложенные деньги на спонтанные желания.</p>
+
+        <div class="result-box">
+          <div style="display:flex; justify-content:space-between; font-weight:700;">
+            <span id="goalTitleDisplay">Финансовая подушка безопасности</span>
+            <span id="goalPctDisplay">20%</span>
+          </div>
+          <div class="progress-bar">
+            <div class="progress-fill" id="goalProgressFill" style="width: 20%;"></div>
+          </div>
+          <div style="display:flex; justify-content:space-between; font-size:13px; color:var(--muted);">
+            <span>Накоплено: <b id="goalSavedOut">30 000 ₽</b></span>
+            <span>Осталось: <b id="goalRemainOut">120 000 ₽</b></span>
+          </div>
+        </div>
+
+        <div class="highlight-metric">
+          <div style="font-size:14px; color:#065f46; font-weight:600;">Срок достижения цели:</div>
+          <div class="big" id="goalMonthsOut">6 мес.</div>
+          <div style="font-size:13px; color:#047857; margin-top:4px;" id="goalTipOut">Отличный темп! Вы достигнете цели ровно через полгода.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- МОДУЛЬ 3: СИМУЛЯТОР ДЫРЫ В БЮДЖЕТЕ -->
+  <div id="tab-leaks" class="tab-panel">
+    <div class="grid-2">
+      <div class="card">
+        <h2>Симулятор «Дыры в бюджете»</h2>
+        <p class="desc">Проверьте, в какую сумму превращаются ежедневные мелкие траты («эффект латте») и неиспользуемые подписки.</p>
+
+        <div class="form-group">
+          <label for="dailySpend">Мелкие ежедневные траты (кофе навынос, снеки, фастфуд — руб./день):</label>
+          <input type="number" id="dailySpend" value="350" min="0" step="50" oninput="calcLeaks()" />
+        </div>
+
+        <div class="form-group">
+          <label for="impulseMonth">Спонтанные покупки на маркетплейсах в месяц (руб.):</label>
+          <input type="number" id="impulseMonth" value="4500" min="0" step="500" oninput="calcLeaks()" />
+        </div>
+
+        <div class="form-group">
+          <label for="subsMonth">Лишние платные подписки и сервисы в месяц (руб.):</label>
+          <input type="number" id="subsMonth" value="900" min="0" step="100" oninput="calcLeaks()" />
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Цена импульсивных привычек</h2>
+        <p class="desc">Эти средства можно перенаправить в накопления без ущерба для качества жизни.</p>
+
+        <div class="danger-metric">
+          <div style="font-size:14px; color:#991b1b; font-weight:600;">Незаметные утечки за 1 месяц:</div>
+          <div class="big" id="leakMonthOut">15 900 ₽</div>
+        </div>
+
+        <div class="danger-metric">
+          <div style="font-size:14px; color:#991b1b; font-weight:600;">Потери за 1 год:</div>
+          <div class="big" id="leakYearOut">190 800 ₽</div>
+        </div>
+
+        <div class="result-box" style="margin-top:12px;">
+          <div style="font-size:14px; color:var(--text);">
+            <strong>За 5 лет</strong> на этих привычках теряется <strong style="color:var(--danger);" id="leakFiveYearsOut">954 000 ₽</strong> — сумма, сопоставимая со стоимостью автомобиля или оплаты высшего образования.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- МОДУЛЬ 4: БАЗА ЗНАНИЙ И ТРЕНАЖЕР КЕЙСОВ -->
+  <div id="tab-cases" class="tab-panel">
+    <div class="card">
+      <h2>Интерактивный тренажер «Финансовые кейсы»</h2>
+      <p class="desc">Выберите наиболее грамотное финансовое решение в типичной жизненной ситуации.</p>
+
+      <div class="result-box">
+        <p style="font-weight:700; margin-bottom:10px;">Кейс 1. Вы получили первую летнюю зарплату (или крупный подарок) — 25 000 рублей. Как поступить по правилу «Сначала заплати себе»?</p>
+        <button class="case-option" onclick="checkCase(this, false, 'fb1')">а) Сначала купить все желаемые вещи, а если в конце месяца что-то останется — отложить.</button>
+        <button class="case-option" onclick="checkCase(this, true, 'fb1')">б) В первый же день перевести 20% (5 000 ₽) на накопительный счет, а оставшиеся 20 000 ₽ распределить на месяц.</button>
+        <button class="case-option" onclick="checkCase(this, false, 'fb1')">в) Потратить всю сумму сразу, ведь это разовый доход.</button>
+        <div class="feedback" id="fb1"></div>
+      </div>
+
+      <div class="result-box">
+        <p style="font-weight:700; margin-bottom:10px;">Кейс 2. На маркетплейсе появилась большая скидка на наушники за 6 000 рублей, которые вы не планировали покупать. Какое правило поможет избежать импульсивной траты?</p>
+        <button class="case-option" onclick="checkCase(this, true, 'fb2')">а) Использовать «правило 24 часов»: отложить покупку на сутки и проверить, вписывается ли она в категорию «Желания (30%)».</button>
+        <button class="case-option" onclick="checkCase(this, false, 'fb2')">б) Оплатить покупку за счет денег, отложенных на коммунальные услуги или питание.</button>
+        <button class="case-option" onclick="checkCase(this, false, 'fb2')">в) Взять деньги в долг у друзей, чтобы не упустить акцию.</button>
+        <div class="feedback" id="fb2"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Краткий словарь финансовой грамотности</h2>
+      <div class="terms-grid">
+        <div class="term-item">
+          <h4>Семейный бюджет</h4>
+          <p>Финансовый план, сопоставляющий ожидаемые доходы и планируемые расходы домохозяйства за определенный период (месяц, год).</p>
+        </div>
+        <div class="term-item">
+          <h4>Сальдо бюджета</h4>
+          <p>Разница между доходами и расходами. Положительное сальдо называется профицитом, отрицательное — дефицитом.</p>
+        </div>
+        <div class="term-item">
+          <h4>Подушка безопасности</h4>
+          <p>Неприкосновенный резервный фонд семьи в размере 3–6 месячных обязательных расходов на случай форс-мажора.</p>
+        </div>
+        <div class="term-item">
+          <h4>Смешанный бюджет</h4>
+          <p>Модель, при которой члены семьи вносят оговоренную долю в общий фонд на совместные нужды, а остаток тратят самостоятельно.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer>
+  Веб-продукт разработан в рамках индивидуального исследовательского проекта по обществознанию • Автор: Милана, 9 класс • г. Южно-Сахалинск, 2027 г.
+</footer>
+
+<script>
+  function fmt(num) {
+    return Math.round(num).toLocaleString('ru-RU') + ' ₽';
+  }
+
+  function switchTab(tabId, btn) {
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById(tabId).classList.add('active');
+    btn.classList.add('active');
+  }
+
+  function setIncome(val) {
+    document.getElementById('incomeInput').value = val;
+    document.getElementById('fixedBillsInput').value = Math.round(val * 0.3);
+    calcBudget();
+  }
+
+  function calcBudget() {
+    const income = Math.max(0, parseFloat(document.getElementById('incomeInput').value) || 0);
+    const savePct = parseInt(document.getElementById('savePercentSlider').value, 10);
+    document.getElementById('savePercentLabel').textContent = savePct + '%';
+
+    const remainPct = 100 - savePct;
+    const needsPct = Math.round(remainPct * 0.625);
+    const wantsPct = remainPct - needsPct;
+
+    const needsSum = income * (needsPct / 100);
+    const wantsSum = income * (wantsPct / 100);
+    const saveSum  = income * (savePct / 100);
+
+    document.getElementById('donutTotal').textContent = fmt(income);
+    document.getElementById('pctNeeds').textContent = needsPct + '%';
+    document.getElementById('pctWants').textContent = wantsPct + '%';
+    document.getElementById('pctSave').textContent  = savePct + '%';
+
+    document.getElementById('valNeeds').textContent = fmt(needsSum);
+    document.getElementById('valWants').textContent = fmt(wantsSum);
+    document.getElementById('valSave').textContent  = fmt(saveSum);
+    document.getElementById('yearSavings').textContent = fmt(saveSum * 12);
+
+    const p1 = needsPct;
+    const p2 = needsPct + wantsPct;
+    document.getElementById('budgetDonut').style.background =
+      `conic-gradient(#2563eb 0% ${p1}%, #f59e0b ${p1}% ${p2}%, #10b981 ${p2}% 100%)`;
+
+    const fixedBills = Math.max(0, parseFloat(document.getElementById('fixedBillsInput').value) || 0);
+    const freeMonth = Math.max(0, income - saveSum - fixedBills);
+    const weekly = freeMonth / 5;
+
+    document.getElementById('freeMonthSum').textContent = fmt(freeMonth);
+    const envContainer = document.getElementById('envelopesContainer');
+    envContainer.innerHTML = '';
+    for (let i = 1; i <= 5; i++) {
+      const div = document.createElement('div');
+      div.className = 'env-card';
+      div.innerHTML = `<span>Конверт №${i}</span><strong>${fmt(weekly)}</strong>`;
+      envContainer.appendChild(div);
+    }
+
+    localStorage.setItem('finNav_income', income);
+  }
+
+  function calcGoal() {
+    const name = document.getElementById('goalName').value || 'Финансовая цель';
+    const target = Math.max(1, parseFloat(document.getElementById('goalTarget').value) || 0);
+    const current = Math.max(0, parseFloat(document.getElementById('goalCurrent').value) || 0);
+    const monthly = Math.max(1, parseFloat(document.getElementById('goalMonthly').value) || 1);
+
+    const remain = Math.max(0, target - current);
+    const pct = Math.min(100, Math.round((current / target) * 100));
+    const months = Math.ceil(remain / monthly);
+
+    document.getElementById('goalTitleDisplay').textContent = name;
+    document.getElementById('goalPctDisplay').textContent = pct + '%';
+    document.getElementById('goalProgressFill').style.width = pct + '%';
+    document.getElementById('goalSavedOut').textContent = fmt(current);
+    document.getElementById('goalRemainOut').textContent = fmt(remain);
+
+    if (remain === 0) {
+      document.getElementById('goalMonthsOut').textContent = 'Цель достигнута!';
+      document.getElementById('goalTipOut').textContent = 'Поздравляем! Вы полностью накопили необходимую сумму.';
+    } else {
+      document.getElementById('goalMonthsOut').textContent = months + ' мес.';
+      document.getElementById('goalTipOut').textContent =
+        `При регулярном пополнении на ${fmt(monthly)} вы соберете нужную сумму за ${months} мес.`;
+    }
+  }
+
+  function calcLeaks() {
+    const daily = Math.max(0, parseFloat(document.getElementById('dailySpend').value) || 0);
+    const impulse = Math.max(0, parseFloat(document.getElementById('impulseMonth').value) || 0);
+    const subs = Math.max(0, parseFloat(document.getElementById('subsMonth').value) || 0);
+
+    const monthLeak = daily * 30 + impulse + subs;
+    const yearLeak = monthLeak * 12;
+    const fiveYearLeak = yearLeak * 5;
+
+    document.getElementById('leakMonthOut').textContent = fmt(monthLeak);
+    document.getElementById('leakYearOut').textContent = fmt(yearLeak);
+    document.getElementById('leakFiveYearsOut').textContent = fmt(fiveYearLeak);
+  }
+
+  function checkCase(btn, isCorrect, fbId) {
+    const parent = btn.parentElement;
+    parent.querySelectorAll('.case-option').forEach(b => {
+      b.classList.remove('correct', 'wrong');
+    });
+    const fb = document.getElementById(fbId);
+    fb.style.display = 'block';
+    if (isCorrect) {
+      btn.classList.add('correct');
+      fb.style.background = '#ecfdf5';
+      fb.style.color = '#065f46';
+      fb.textContent = 'Верно! Такой подход защищает бюджет от дефицита и позволяет формировать сбережения без стресса.';
+    } else {
+      btn.classList.add('wrong');
+      fb.style.background = '#fef2f2';
+      fb.style.color = '#991b1b';
+      fb.textContent = 'Не совсем так. Попробуйте выбрать вариант, который опирается на предварительное планирование и приоритет сбережений.';
+    }
+  }
+
+  window.addEventListener('DOMContentLoaded', () => {
+    const savedInc = localStorage.getItem('finNav_income');
+    if (savedInc) {
+      document.getElementById('incomeInput').value = savedInc;
+    }
+    calcBudget();
+    calcGoal();
+    calcLeaks();
+  });
+</script>
+</body>
+</html>
